@@ -1,0 +1,797 @@
+{
+ "n_docs": 10,
+ "words_per_story": [
+  101,
+  99,
+  88,
+  92,
+  102,
+  89,
+  92,
+  95,
+  92,
+  88
+ ],
+ "query_tokens": [
+  "geschichte",
+  "mond",
+  "meer"
+ ],
+ "tokens_per_story": [
+  60,
+  61,
+  54,
+  56,
+  56,
+  49,
+  54,
+  53,
+  57,
+  51
+ ],
+ "vocab_size": 389,
+ "query_words_missing_from_vocab": [
+  "geschichte"
+ ],
+ "df_query_words": {
+  "mond": 4,
+  "meer": 2
+ },
+ "max_df": 9,
+ "max_df_words": [
+  "kleine"
+ ],
+ "words_with_df1": 325,
+ "words_with_log10_idf_zero": 0,
+ "tf_nonzero_share": 0.1226,
+ "ranking_smooth_l2": [
+  {
+   "story": 10,
+   "name": "meer",
+   "cos": 0.2383
+  },
+  {
+   "story": 2,
+   "name": "tiere_im_wald",
+   "cos": 0.1294
+  },
+  {
+   "story": 5,
+   "name": "reime",
+   "cos": 0.1046
+  },
+  {
+   "story": 7,
+   "name": "zug",
+   "cos": 0.0807
+  },
+  {
+   "story": 9,
+   "name": "drache",
+   "cos": 0.0484
+  },
+  {
+   "story": 1,
+   "name": "baufahrzeuge",
+   "cos": 0.0
+  },
+  {
+   "story": 3,
+   "name": "dinosaurier",
+   "cos": 0.0
+  },
+  {
+   "story": 4,
+   "name": "astronauten",
+   "cos": 0.0
+  },
+  {
+   "story": 6,
+   "name": "piraten",
+   "cos": 0.0
+  },
+  {
+   "story": 8,
+   "name": "bauernhof",
+   "cos": 0.0
+  }
+ ],
+ "ranking_log10": [
+  {
+   "story": 10,
+   "name": "meer",
+   "cos": 0.2049
+  },
+  {
+   "story": 7,
+   "name": "zug",
+   "cos": 0.0759
+  },
+  {
+   "story": 2,
+   "name": "tiere_im_wald",
+   "cos": 0.0662
+  },
+  {
+   "story": 5,
+   "name": "reime",
+   "cos": 0.0529
+  },
+  {
+   "story": 9,
+   "name": "drache",
+   "cos": 0.0246
+  },
+  {
+   "story": 1,
+   "name": "baufahrzeuge",
+   "cos": 0.0
+  },
+  {
+   "story": 3,
+   "name": "dinosaurier",
+   "cos": 0.0
+  },
+  {
+   "story": 4,
+   "name": "astronauten",
+   "cos": 0.0
+  },
+  {
+   "story": 6,
+   "name": "piraten",
+   "cos": 0.0
+  },
+  {
+   "story": 8,
+   "name": "bauernhof",
+   "cos": 0.0
+  }
+ ],
+ "contributions_top5": {
+  "10 meer": {
+   "meer": 0.1829,
+   "mond": 0.0553
+  },
+  "2 tiere_im_wald": {
+   "mond": 0.1294
+  },
+  "5 reime": {
+   "mond": 0.1046
+  },
+  "7 zug": {
+   "meer": 0.0807
+  },
+  "9 drache": {
+   "mond": 0.0484
+  }
+ },
+ "angles_deg_smooth_l2": {
+  "1 baufahrzeuge": 90.0,
+  "2 tiere_im_wald": 82.6,
+  "3 dinosaurier": 90.0,
+  "4 astronauten": 90.0,
+  "5 reime": 84.0,
+  "6 piraten": 90.0,
+  "7 zug": 85.4,
+  "8 bauernhof": 90.0,
+  "9 drache": 87.2,
+  "10 meer": 76.2
+ },
+ "ablation": [
+  {
+   "config": "baseline (smooth IDF, L2)",
+   "top3": [
+    10,
+    2,
+    5
+   ],
+   "top1_cos": 0.238,
+   "spearman_vs_baseline": 1.0
+  },
+  {
+   "config": "log10 IDF (no norm.)",
+   "top3": [
+    10,
+    7,
+    2
+   ],
+   "top1_cos": 0.205,
+   "spearman_vs_baseline": 0.959
+  },
+  {
+   "config": "no IDF (TF only)",
+   "top3": [
+    10,
+    2,
+    5
+   ],
+   "top1_cos": 0.267,
+   "spearman_vs_baseline": 1.0
+  },
+  {
+   "config": "no IDF, log10 variant",
+   "top3": [
+    10,
+    2,
+    5
+   ],
+   "top1_cos": 0.267,
+   "spearman_vs_baseline": 1.0
+  },
+  {
+   "config": "keep stop words",
+   "top3": [
+    10,
+    2,
+    5
+   ],
+   "top1_cos": 0.288,
+   "spearman_vs_baseline": 0.64
+  },
+  {
+   "config": "keep stop words, log10 IDF",
+   "top3": [
+    10,
+    2,
+    7
+   ],
+   "top1_cos": 0.197,
+   "spearman_vs_baseline": 0.808
+  },
+  {
+   "config": "TF binary (0/1)",
+   "top3": [
+    10,
+    7,
+    2
+   ],
+   "top1_cos": 0.174,
+   "spearman_vs_baseline": 0.931
+  },
+  {
+   "config": "TF 1+ln(count)",
+   "top3": [
+    10,
+    2,
+    5
+   ],
+   "top1_cos": 0.226,
+   "spearman_vs_baseline": 1.0
+  },
+  {
+   "config": "TF raw count",
+   "top3": [
+    10,
+    2,
+    5
+   ],
+   "top1_cos": 0.238,
+   "spearman_vs_baseline": 1.0
+  }
+ ],
+ "keep_stopwords_query_tokens": [
+  "eine",
+  "geschichte",
+  "über",
+  "den",
+  "mond",
+  "und",
+  "das",
+  "meer"
+ ],
+ "word_forms": {
+  "Astronauten": {
+   "in_vocab": true,
+   "hits": [
+    [
+     4,
+     "astronauten",
+     0.472
+    ]
+   ],
+   "n_hits": 1
+  },
+  "Astronaut": {
+   "in_vocab": true,
+   "hits": [
+    [
+     9,
+     "drache",
+     0.119
+    ]
+   ],
+   "n_hits": 1
+  },
+  "Raumfahrer": {
+   "in_vocab": true,
+   "hits": [
+    [
+     9,
+     "drache",
+     0.119
+    ]
+   ],
+   "n_hits": 1
+  },
+  "Astronautin": {
+   "in_vocab": true,
+   "hits": [
+    [
+     4,
+     "astronauten",
+     0.118
+    ]
+   ],
+   "n_hits": 1
+  },
+  "Dinosaurier": {
+   "in_vocab": true,
+   "hits": [
+    [
+     3,
+     "dinosaurier",
+     0.516
+    ],
+    [
+     9,
+     "drache",
+     0.101
+    ]
+   ],
+   "n_hits": 2
+  },
+  "Dinosaurierbaby": {
+   "in_vocab": false,
+   "hits": [],
+   "n_hits": 0
+  },
+  "Reime": {
+   "in_vocab": true,
+   "hits": [
+    [
+     5,
+     "reime",
+     0.129
+    ]
+   ],
+   "n_hits": 1
+  },
+  "Reim": {
+   "in_vocab": true,
+   "hits": [
+    [
+     5,
+     "reime",
+     0.387
+    ]
+   ],
+   "n_hits": 1
+  },
+  "Tochter": {
+   "in_vocab": true,
+   "hits": [
+    [
+     8,
+     "bauernhof",
+     0.115
+    ],
+    [
+     6,
+     "piraten",
+     0.115
+    ]
+   ],
+   "n_hits": 2
+  },
+  "Bauerntochter": {
+   "in_vocab": true,
+   "hits": [
+    [
+     8,
+     "bauernhof",
+     0.136
+    ]
+   ],
+   "n_hits": 1
+  },
+  "Kapitänstochter": {
+   "in_vocab": false,
+   "hits": [],
+   "n_hits": 0
+  }
+ },
+ "use_cases": {
+  "rhymes": {
+   "query": "Meine Tochter liebt Dinosaurier, Astronauten und Reime",
+   "tokens": [
+    "tochter",
+    "liebt",
+    "dinosaurier",
+    "astronauten",
+    "reime"
+   ],
+   "not_in_vocab": [
+    "liebt"
+   ],
+   "smooth_l2": [
+    {
+     "story": 4,
+     "name": "astronauten",
+     "cos": 0.2545
+    },
+    {
+     "story": 3,
+     "name": "dinosaurier",
+     "cos": 0.2364
+    },
+    {
+     "story": 5,
+     "name": "reime",
+     "cos": 0.0694
+    },
+    {
+     "story": 8,
+     "name": "bauernhof",
+     "cos": 0.0529
+    },
+    {
+     "story": 6,
+     "name": "piraten",
+     "cos": 0.0527
+    }
+   ],
+   "log10": [
+    {
+     "story": 4,
+     "name": "astronauten",
+     "cos": 0.2847
+    },
+    {
+     "story": 3,
+     "name": "dinosaurier",
+     "cos": 0.1849
+    },
+    {
+     "story": 5,
+     "name": "reime",
+     "cos": 0.0779
+    },
+    {
+     "story": 8,
+     "name": "bauernhof",
+     "cos": 0.0395
+    },
+    {
+     "story": 6,
+     "name": "piraten",
+     "cos": 0.0394
+    }
+   ],
+   "top_words_smooth": {
+    "4 astronauten": {
+     "astronauten": 0.2545
+    },
+    "3 dinosaurier": {
+     "dinosaurier": 0.2364
+    },
+    "5 reime": {
+     "reime": 0.0694
+    }
+   }
+  },
+  "rocket": {
+   "query": "Eine Reise mit der Rakete zum Mond",
+   "tokens": [
+    "reise",
+    "rakete",
+    "mond"
+   ],
+   "not_in_vocab": [],
+   "smooth_l2": [
+    {
+     "story": 9,
+     "name": "drache",
+     "cos": 0.1562
+    },
+    {
+     "story": 4,
+     "name": "astronauten",
+     "cos": 0.1304
+    },
+    {
+     "story": 2,
+     "name": "tiere_im_wald",
+     "cos": 0.1065
+    },
+    {
+     "story": 10,
+     "name": "meer",
+     "cos": 0.1032
+    },
+    {
+     "story": 5,
+     "name": "reime",
+     "cos": 0.0861
+    }
+   ],
+   "log10": [
+    {
+     "story": 4,
+     "name": "astronauten",
+     "cos": 0.1251
+    },
+    {
+     "story": 9,
+     "name": "drache",
+     "cos": 0.1199
+    },
+    {
+     "story": 10,
+     "name": "meer",
+     "cos": 0.0653
+    },
+    {
+     "story": 2,
+     "name": "tiere_im_wald",
+     "cos": 0.0555
+    },
+    {
+     "story": 5,
+     "name": "reime",
+     "cos": 0.0444
+    }
+   ],
+   "top_words_smooth": {
+    "9 drache": {
+     "mond": 0.0399,
+     "rakete": 0.0659,
+     "reise": 0.0504
+    },
+    "4 astronauten": {
+     "rakete": 0.1304
+    },
+    "2 tiere_im_wald": {
+     "mond": 0.1065
+    }
+   }
+  },
+  "children": {
+   "query": "Kinder, Mond und Meer",
+   "tokens": [
+    "kinder",
+    "mond",
+    "meer"
+   ],
+   "not_in_vocab": [],
+   "smooth_l2": [
+    {
+     "story": 10,
+     "name": "meer",
+     "cos": 0.2588
+    },
+    {
+     "story": 1,
+     "name": "baufahrzeuge",
+     "cos": 0.1242
+    },
+    {
+     "story": 2,
+     "name": "tiere_im_wald",
+     "cos": 0.1016
+    },
+    {
+     "story": 5,
+     "name": "reime",
+     "cos": 0.0821
+    },
+    {
+     "story": 7,
+     "name": "zug",
+     "cos": 0.0633
+    }
+   ],
+   "log10": [
+    {
+     "story": 10,
+     "name": "meer",
+     "cos": 0.2212
+    },
+    {
+     "story": 1,
+     "name": "baufahrzeuge",
+     "cos": 0.1141
+    },
+    {
+     "story": 7,
+     "name": "zug",
+     "cos": 0.0573
+    },
+    {
+     "story": 2,
+     "name": "tiere_im_wald",
+     "cos": 0.05
+    },
+    {
+     "story": 5,
+     "name": "reime",
+     "cos": 0.04
+    }
+   ],
+   "top_words_smooth": {
+    "10 meer": {
+     "kinder": 0.0718,
+     "meer": 0.1436,
+     "mond": 0.0434
+    },
+    "1 baufahrzeuge": {
+     "kinder": 0.1242
+    },
+    "2 tiere_im_wald": {
+     "mond": 0.1016
+    }
+   }
+  },
+  "animals": {
+   "query": "Tiere, die nachts schlafen",
+   "tokens": [
+    "tiere",
+    "nachts",
+    "schlafen"
+   ],
+   "not_in_vocab": [],
+   "smooth_l2": [
+    {
+     "story": 8,
+     "name": "bauernhof",
+     "cos": 0.1568
+    },
+    {
+     "story": 9,
+     "name": "drache",
+     "cos": 0.0689
+    }
+   ],
+   "log10": [
+    {
+     "story": 8,
+     "name": "bauernhof",
+     "cos": 0.1612
+    },
+    {
+     "story": 9,
+     "name": "drache",
+     "cos": 0.0721
+    }
+   ],
+   "top_words_smooth": {
+    "8 bauernhof": {
+     "schlafen": 0.0784,
+     "tiere": 0.0784
+    },
+    "9 drache": {
+     "nachts": 0.0689
+    }
+   }
+  },
+  "singular": {
+   "query": "Astronaut",
+   "tokens": [
+    "astronaut"
+   ],
+   "not_in_vocab": [],
+   "smooth_l2": [
+    {
+     "story": 9,
+     "name": "drache",
+     "cos": 0.1193
+    }
+   ],
+   "log10": [
+    {
+     "story": 9,
+     "name": "drache",
+     "cos": 0.1249
+    }
+   ],
+   "top_words_smooth": {
+    "9 drache": {
+     "astronaut": 0.1193
+    }
+   }
+  },
+  "synonym": {
+   "query": "Raumfahrer",
+   "tokens": [
+    "raumfahrer"
+   ],
+   "not_in_vocab": [],
+   "smooth_l2": [
+    {
+     "story": 9,
+     "name": "drache",
+     "cos": 0.1193
+    }
+   ],
+   "log10": [
+    {
+     "story": 9,
+     "name": "drache",
+     "cos": 0.1249
+    }
+   ],
+   "top_words_smooth": {
+    "9 drache": {
+     "raumfahrer": 0.1193
+    }
+   }
+  }
+ },
+ "drop_one_word_top3": {
+  "mond": [
+   10,
+   7,
+   1
+  ],
+  "meer": [
+   2,
+   5,
+   10
+  ]
+ },
+ "stability": {
+  "n_seeds": 100,
+  "baseline_top": 10,
+  "share_top1_unchanged": 0.71,
+  "top1_counts": {
+   "1 baufahrzeuge": 1,
+   "2 tiere_im_wald": 23,
+   "4 astronauten": 1,
+   "5 reime": 2,
+   "7 zug": 2,
+   "10 meer": 71
+  },
+  "spearman_mean": 0.835,
+  "spearman_min": 0.215,
+  "spearman_max": 1.0
+ },
+ "length_experiment": [
+  {
+   "k": 1,
+   "tokens": 56,
+   "raw_dot": 4.977,
+   "cosine": 0.501
+  },
+  {
+   "k": 2,
+   "tokens": 112,
+   "raw_dot": 9.954,
+   "cosine": 0.501
+  },
+  {
+   "k": 3,
+   "tokens": 168,
+   "raw_dot": 14.931,
+   "cosine": 0.501
+  },
+  {
+   "k": 4,
+   "tokens": 224,
+   "raw_dot": 19.908,
+   "cosine": 0.501
+  },
+  {
+   "k": 5,
+   "tokens": 280,
+   "raw_dot": 24.886,
+   "cosine": 0.501
+  }
+ ],
+ "sklearn": {
+  "same_vocabulary": true,
+  "max_abs_diff_doc_vectors": 1.1102230246251565e-16,
+  "max_abs_diff_idf": 0.0,
+  "max_abs_diff_scores": 4.163336342344337e-17,
+  "same_ranking": true
+ }
+}
