@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TF-IDF and Cosine Similarity for Understanding – interactive walkthrough</title>
+<style>
+  /* Colours: the same palette as the figures in the notebook (src/style.py). */
+  :root { --teal:#2bb3a3; --coral:#ff7a5c; --sun:#ffc23d; --grape:#8b6fd6; --sky:#4a9fe0; --pink:#ef6f9a;
+          --grey:#9aa1ab; --dark:#2d3142; --cream:#fffaf0; --paper:#ffffff; --line:#eadfcb; }
+  * { box-sizing: border-box; }
+  /* Rounded, friendly fonts if the computer has one; otherwise the normal system font. */
+  body { font-family: ui-rounded, "Nunito", "Quicksand", "Poppins", "Segoe UI", system-ui, sans-serif;
+         color: var(--dark); margin: 0; background: var(--cream); line-height: 1.5; }
+  header, main { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 1.45rem; margin: 18px 0 2px; }
+  h1 .sub { display: block; font-size: .95rem; font-weight: 500; color: #6a6f7c; }
+  h2 { font-size: 1.2rem; margin: 4px 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 6px; }
+  .controls input[type=text] { flex: 1 1 380px; font: inherit; font-size: 1.05rem; padding: 8px 12px;
+         border: 2px solid var(--teal); border-radius: 999px; background: var(--paper); }
+  .controls select, .controls button { font: inherit; font-size: .9rem; padding: 6px 10px; border-radius: 999px;
+         border: 2px solid var(--line); background: var(--paper); cursor: pointer; }
+  nav.steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+  nav.steps button { font: inherit; border: 2px solid var(--line); background: var(--paper); border-radius: 999px;
+         padding: 4px 12px; cursor: pointer; font-size: .88rem; }
+  nav.steps button.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .panel { background: var(--paper); border-radius: 18px; padding: 14px 18px 18px; box-shadow: 0 2px 0 var(--line); }
+  .pager { display: flex; gap: 8px; margin: 14px 0 30px; }
+  .pager button { font: inherit; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--teal);
+         background: var(--paper); color: var(--dark); cursor: pointer; }
+  .pager button:disabled { opacity: .35; cursor: default; }
+  .lead { margin: 0 0 10px; }
+  /* "?" buttons: the explanation only appears after a click. */
+  details.help { display: inline-block; vertical-align: middle; position: relative; }
+  details.help > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center;
+         width: 22px; height: 22px; border-radius: 50%; background: var(--sun); color: var(--dark);
+         font-weight: 700; font-size: .85rem; cursor: pointer; user-select: none; }
+  details.help > summary::-webkit-details-marker { display: none; }
+  details.help[open] > summary { background: var(--coral); color: #fff; }
+  /* the explanation opens as a small bubble below the "?" and does not push the layout around */
+  details.help > div { position: absolute; z-index: 10; left: -10px; top: 28px; width: min(440px, 85vw);
+         font-size: .9rem; font-weight: 400; line-height: 1.45; background: #fff6e0; border: 2px solid var(--sun);
+         border-radius: 14px; padding: 8px 12px; box-shadow: 0 4px 14px rgba(45,49,66,.15); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .card { border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: .86rem; background: var(--paper); }
+  .card h3 { font-size: .95rem; margin: 0 0 4px; }
+  .sw { color: var(--grey); }
+  .w { cursor: default; border-radius: 4px; }
+  .w.q { background: #d9f3ef; }
+  .hl, .w.hl, .chip.hl, tr.hl td { outline: 2px solid var(--coral); background: #ffe1d8 !important; }
+  .chip { display: inline-block; border: 2px solid var(--line); border-radius: 999px; padding: 0 8px; margin: 2px; font-size: .8rem; }
+  .chip.q { border-color: var(--teal); background: #d9f3ef; font-weight: 700; }
+  .missing { text-decoration: line-through; color: var(--grey); }
+  table { border-collapse: collapse; font-size: .86rem; }
+  td, th { padding: 3px 8px; border-bottom: 1px solid #efe6d6; text-align: left; }
+  .bar { display: inline-block; height: 12px; vertical-align: middle; background: var(--teal); border-radius: 6px; }
+  .bar.grey { background: var(--grey); }
+  .stack { display: inline-flex; height: 14px; vertical-align: middle; background: #f4efe5; width: 260px; border-radius: 7px; overflow: hidden; }
+  .stack span { display: block; height: 100%; }
+  .grid { display: grid; gap: 0; }
+  .cell { height: 18px; }
+  .scroll { overflow-x: auto; }
+  .math-wrap { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin: 10px 0; }
+  math { font-size: 1.1rem; }
+  .small { font-size: .82rem; color: #6a6f7c; }
+  .docbtns { margin: 4px 0; }
+  .docbtns button, .try { font: inherit; margin: 2px; border: 2px solid var(--line); background: var(--paper);
+         border-radius: 999px; padding: 2px 10px; cursor: pointer; font-size: .8rem; }
+  .docbtns button.active { background: var(--coral); color: #fff; border-color: var(--coral); }
+  .try { border-color: var(--teal); }
+  svg text { font-size: 12px; font-family: inherit; }
+  .legend span { display: inline-block; margin-right: 10px; font-size: .8rem; }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 3px; border-radius: 3px; }
+  .winner { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1.2fr); gap: 16px; }
+  @media (max-width: 720px) { .winner { grid-template-columns: 1fr; } }
+  .badge { display: inline-block; background: var(--sun); border-radius: 999px; padding: 2px 10px; font-weight: 700; }
+  .facts td:first-child { color: #6a6f7c; }
+  .story { background: #fffdf8; border: 2px dashed var(--line); border-radius: 14px; padding: 10px 14px; font-size: .92rem; }
+  .story .match { background: #ffe1d8; font-weight: 700; border-radius: 4px; }
+  .uc h3 { display: flex; gap: 6px; align-items: center; }
+  .uc ol { margin: 4px 0 6px 18px; padding: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TF-IDF and Cosine Similarity for Understanding
+    <span class="sub">Ten children's stories, one wish – which story fits best, and why?
+    <details class="help"><summary title="About this page">?</summary><div>This page is part of a personal learning project, built with the help of AI. It re-implements the Python code of the repository in JavaScript so that every step can be seen. The ten German stories are a toy corpus written to show the method; they do not show the quality of a real search engine.</div></details></span></h1>
+  <div class="controls">
+    <input type="text" id="query" aria-label="query (German)" spellcheck="false">
+    <button id="reset" title="back to the example query">↺ example</button>
+    <select id="variant" aria-label="IDF variant">
+      <option value="smooth_l2">smoothed IDF + length 1</option>
+      <option value="log10">log10 IDF</option>
+    </select>
+    <details class="help"><summary title="How to use">?</summary><div>Type your own wish in German and watch every step change. Hover over a word to highlight it everywhere on the page. The two IDF variants are explained in step 3.</div></details>
+  </div>
+  <nav class="steps" id="steps"></nav>
+</header>
+<main>
+  <section id="panel" class="panel"></section>
+  <div class="pager"><button id="prev">← back</button><button id="next">next →</button></div>
+</main>
+
+<script id="data" type="application/json">{"titles": ["Bruno und die große Baustelle", "Der Igel und der Mond", "Der kleine Dodo", "Die Reise zum Mars", "Die Reimewelt", "Kapitän Kalle und der Schatz", "Der Zug nach Süden", "Ein Tag auf dem Bauernhof", "Der Drache Funke", "Die kleine Welle"], "texts": ["Früh am Morgen brummt der Bagger Bruno über die Baustelle. Er gräbt ein tiefes Loch, und der Kran hebt schwere Steine hoch in die Luft. Der Betonmischer dreht sich und dreht sich, und der Muldenkipper bringt Sand. Alle Fahrzeuge arbeiten zusammen, denn ein Haus für die Kinder soll entstehen. Die kleine Walze macht den Boden glatt. Am Abend ist das Loch fertig, und Bruno ist müde und zufrieden. Die Kinder winken vom Zaun. Morgen kommt der Kran wieder, und die Baufahrzeuge bauen weiter, Stein für Stein, bis das Haus ganz fertig ist. Ein Haus ist ein schönes Geschenk für eine Familie.", "Im Wald ist es still. Der kleine Igel Ino sucht Beeren unter den großen Bäumen. Das Reh hört zu, der Fuchs schleicht leise vorbei, und die Eule ruft aus dem Baum. Ino interessiert sich sehr für den Mond, der hell über dem Wald steht. Er fragt die Eule, wie weit der Mond entfernt ist. Die Eule sagt: Sehr weit, kleiner Igel, weiter als jeder Baum. Ino träumt davon, dort oben zu sein, aber dann knurrt sein Bauch. Er findet Beeren, teilt sie mit dem Reh und schläft zufrieden unter einem Blätterdach ein. Der Mond leuchtet leise über dem Wald.", "Vor langer, langer Zeit lebten die Dinosaurier auf der Erde. Der kleine Dinosaurier Dodo war ein Pflanzenfresser und hatte einen langen Hals. Er liebte Farne und saftige Blätter. Der große Tyrannosaurus stapfte durch den Sumpf, und die Erde bebte. Dodo versteckte sich hinter einem Felsen, bis die Dinosaurier weitergezogen waren. Dann fand er ein riesiges Ei und passte auf es auf, bis ein kleiner Dinosaurier schlüpfte. Die beiden wurden Freunde und wanderten zusammen zum Fluss. Dort tranken alle Dinosaurier Wasser, und die Sonne ging über dem Tal unter.", "Drei Astronauten sitzen in der Rakete und zählen rückwärts: zehn, neun, acht. Dann brummt die Rakete, und die Erde wird ganz klein. Die Astronauten schweben im Raumschiff, und ihre Löffel schweben mit. Astronautin Lena schaut aus dem Fenster auf die Sterne. Nach vielen Tagen landen die Astronauten auf dem roten Mars. Sie machen kleine Schritte im roten Staub und sammeln Steine. Am Abend funkt Lena nach Hause: Wir sind gut angekommen! Dann essen die Astronauten ihr Abendessen aus Tuben und schauen auf die Erde, die wie eine blaue Kugel im Dunkeln leuchtet.", "Der Mond, der Mond, der wohnt im Haus\nund schaut zum Fenster hin und raus.\nDie Katze sitzt, die Maus ist da,\nsie reimen sich, das ist doch klar!\nDer Hase hüpft, der Bär brummt tief,\nder Vogel singt, der Kuckuck rief.\nViele Reime kennt das Kind,\ndie wie kleine Lieder sind.\nEin Reim, ein Reim, wie schön er klingt,\nwenn man ihn laut und lustig singt.\nDie Sonne lacht, der Regen fällt,\ndas ist die schönste Reimewelt.\nWir klatschen, tanzen, singen mit,\nim Takt und Schritt für Schritt.\nUnd wer noch einen Reim erfindet,\nder freut sich, bis die Nacht verschwindet.", "Kapitän Kalle und seine Piraten suchen einen Schatz. Auf einer alten Karte ist ein Kreuz zu sehen. Das Piratenschiff schaukelt über die Wellen, und der Papagei ruft: Land in Sicht! Die Piraten graben am Strand, doch die Truhe ist leer, nur eine Flaschenpost liegt darin. Auf dem Zettel steht: Der wahre Schatz sind Freunde. Kalle lacht und teilt Kekse mit der Mannschaft. Die Tochter des Kapitäns, die kleine Mia, darf zum ersten Mal das Steuer halten. Sie ist stolz, und die Piraten singen ein Lied bis in die Nacht.", "Tuut tuut, der Zug fährt aus dem Bahnhof. Im Abteil sitzt Oma mit einem Korb voller Brote, und der Schaffner knipst die Fahrkarten. Der Zug fährt über Brücken, durch Tunnel und an grünen Feldern vorbei. Ein Junge zählt die Kühe auf den Wiesen, ein Hund schläft unter der Bank. Als der Zug im Tunnel ist, wird es dunkel, und alle lachen. Am Ende der Reise wartet das Meer. Die Lokomotive pfeift, die Räder rattern, und der Zug hält ruhig am Bahnhof. Oma packt ein Geschenk für ihre Enkelin aus: ein kleines Buch.", "Auf dem Bauernhof kräht der Hahn, und die Kühe warten auf das Melken. Die Bauerntochter Anna füttert die Hühner und sammelt frische Eier im Stall. Das Schwein wälzt sich im Schlamm, und das Pferd wiehert auf der Weide. Anna interessiert sich besonders für die kleinen Lämmer, die auf der Wiese hüpfen. Am Nachmittag fährt der Traktor aufs Feld, und der Hund läuft mit. Der Bauer ruft seine Tochter zum Essen. Zum Geburtstag bekommt Anna ein Geschenk vom Vater: eine kleine Glocke für das Lamm. Abends ist es still auf dem Hof, und alle Tiere schlafen.", "Hoch oben im Berg wohnt der kleine Drache Funke. Er kann nur ein winziges Flämmchen speien, aber er ist sehr mutig. Die anderen Drachen lachen ihn aus, doch Funke gibt nicht auf. Seine Oma erzählt, früher seien Drachen so groß wie Dinosaurier gewesen. Eines Nachts träumt Funke von einer Reise ins All. Im Traum winkt ihm ein Astronaut vom Mond zu, und ein Raumfahrer lädt ihn ein, mit der Rakete zu fliegen. Am Morgen wärmt Funke mit seinem Flämmchen die Suppe für die ganze Höhle, und plötzlich sind alle froh über ihn.", "Die kleine Welle rollt über das Meer und möchte den Strand erreichen. Unterwegs trifft sie einen Wal, der ein tiefes Lied singt, und einen Schwarm silberner Fische. Die Möwen kreischen, und die Krabbe winkt mit der Schere. Die Welle ist müde, aber sie rollt weiter, bis sie den warmen Sand spürt. Die Kinder am Strand springen ihr entgegen, und die Welle lacht leise. Dann zieht sie sich zurück ins Meer und beginnt ihre Reise von vorn. Auch der Mond schaut dabei zu und lässt das Wasser silbern leuchten."], "stopwords": ["aber", "als", "am", "an", "auch", "auf", "aus", "bei", "bis", "das", "dem", "den", "der", "des", "die", "doch", "dort", "du", "ein", "eine", "einem", "einen", "einer", "er", "es", "für", "hat", "ich", "ihr", "im", "in", "ist", "ja", "mein", "meine", "meinen", "mit", "nach", "nicht", "noch", "nur", "oder", "sich", "sie", "sind", "so", "um", "und", "vom", "von", "war", "was", "wenn", "wie", "wir", "wird", "zu", "zum", "zur", "über"]}</script>
+
+<!-- ============================================================
+     CORE: the TF-IDF maths. No DOM access here, so Node can run it too
+     (the repo tests compare it with the Python code).
+     ============================================================ -->
+<script id="core">
+// Lower-case, then take runs of letters (umlauts and ß count as letters).
+const LETTERS = /[a-zäöüß]+/g;
+
+function tokenize(text, stopSet) {
+  const found = text.toLowerCase().match(LETTERS) || [];      // match returns null when nothing is found
+  return found.filter(t => !stopSet.has(t));                  // drop stop words
+}
+
+function dot(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+function norm(a) { return Math.sqrt(dot(a, a)); }
+
+// Cosine of the angle between two vectors; 0 if one of them has length 0 (never NaN).
+function cosine(a, b) {
+  const d = norm(a) * norm(b);
+  return d > 0 ? dot(a, b) / d : 0;
+}
+
+// Build everything that depends on the corpus only (not on the query).
+function buildModel(docs, stopwords, variant) {
+  const stopSet = new Set(stopwords);
+  const tokens = docs.map(d => tokenize(d, stopSet));                       // step 1
+  const vocab = [...new Set(tokens.flat())].sort();                         // step 2 (sorted, index = position)
+  const index = new Map(vocab.map((w, j) => [w, j]));
+  const N = docs.length;
+
+  const df = new Array(vocab.length).fill(0);                               // step 3: document frequency
+  for (const t of tokens) for (const w of new Set(t)) df[index.get(w)] += 1;
+
+  const idf = df.map(x => variant === "log10"                               // step 3: IDF
+    ? Math.log10(N / x)
+    : Math.log((1 + N) / (1 + x)) + 1);
+
+  // TF row for a list of tokens: count / number of tokens. Words that are not in
+  // the vocabulary are ignored for the counts but still count towards the length.
+  function tfRow(toks) {
+    const row = new Array(vocab.length).fill(0);
+    for (const w of toks) { const j = index.get(w); if (j !== undefined) row[j] += 1; }
+    const len = Math.max(toks.length, 1);
+    return row.map(c => c / len);
+  }
+  // TF * IDF, and for the smoothed variant scaled to length 1.
+  function weigh(tf) {
+    const v = tf.map((x, j) => x * idf[j]);
+    if (variant === "log10") return v;
+    const n = norm(v);
+    return n > 0 ? v.map(x => x / n) : v;
+  }
+
+  const tf = tokens.map(tfRow);                                             // step 4
+  const matrix = tf.map(weigh);                                             // step 5
+
+  function query(text) {
+    const qTokens = tokenize(text, stopSet);
+    const qTf = tfRow(qTokens);
+    const qVec = weigh(qTf);
+    const scores = matrix.map(d => cosine(qVec, d));                        // step 6
+    return { tokens: qTokens, tf: qTf, vec: qVec, scores };
+  }
+  return { variant, stopSet, tokens, vocab, index, df, idf, tf, matrix, query, N };
+}
+
+// Ranking: document indices from best to worst score (ties keep the original order).
+function rankOrder(scores) {
+  return scores.map((s, i) => i).sort((a, b) => scores[b] - scores[a] || a - b);
+}
+
+// How much each vocabulary word adds to the cosine of query q and document d.
+function contributions(q, d) {
+  const den = norm(q) * norm(d);
+  const out = [];
+  if (den === 0) return out;
+  for (let j = 0; j < q.length; j++) if (q[j] * d[j] !== 0) out.push([j, q[j] * d[j] / den]);
+  return out;
+}
+
+const TFIDF = { tokenize, buildModel, cosine, dot, norm, rankOrder, contributions };
+</script>
+
+<!-- ============================================================
+     UI: everything below draws the nine steps. It only reads the model.
+     ============================================================ -->
+<script id="ui">
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const DEFAULT_QUERY = "Eine Geschichte über den Mond und das Meer";
+const STEP_NAMES = ["1 🔤 Tokens", "2 📚 Vocabulary", "3 📊 DF & IDF", "4 🟩 TF matrix",
+                    "5 ➡️ Vectors", "6 📐 Cosine", "7 🧭 Angles", "8 ⭐ Best story", "9 💡 Use cases"];
+const LAST = STEP_NAMES.length - 1;
+const PALETTE = ["#2bb3a3", "#ff7a5c", "#8b6fd6", "#ffc23d", "#4a9fe0", "#ef6f9a", "#6c8a3c", "#b0703c"];
+
+// Interesting use cases (step 9). The numbers are computed live; the texts only
+// describe what the words in the stories are, so they hold for both IDF variants.
+const USE_CASES = [
+  { icon: "🎵", title: "Rhymes are hard to find",
+    query: "Meine Tochter liebt Dinosaurier, Astronauten und Reime",
+    teaser: "The rhyme story is only 3rd, although the query asks for rhymes.",
+    why: "The rhyme story contains <em>reim</em>, <em>reimen</em>, <em>reime</em> and <em>reimewelt</em>. For TF-IDF these are four different words, and only <em>reime</em> is in the query. Dinosaurs and astronauts are named many times in their stories, so they win. <em>liebt</em> finds nothing at all: the dinosaur story only has <em>liebte</em>. A stemmer or lemmatiser (which maps word forms to a base form) would help here." },
+  { icon: "🚀", title: "A dragon flies to the moon",
+    query: "Eine Reise mit der Rakete zum Mond",
+    teaser: "The dragon story competes with the astronaut story.",
+    why: "The short dragon story dreams of a trip to space and mentions <em>Reise</em>, <em>Rakete</em> and <em>Mond</em> once each. The astronaut story has <em>Rakete</em> twice, but neither <em>Reise</em> nor <em>Mond</em>. In the smoothed variant the dragon even wins; with log10 IDF the astronaut story is just ahead. TF-IDF counts words, it does not know what a story is about." },
+  { icon: "👧", title: "Distractor: one common word",
+    query: "Kinder, Mond und Meer",
+    teaser: "The construction-site story jumps to 2nd place.",
+    why: "The story about Bruno the digger says <em>Kinder</em> twice and nothing about the moon or the sea. Because the query has only three words, one shared word is enough for a high rank. Short queries make the ranking fragile." },
+  { icon: "🐑", title: "Mixed case: the title does not count",
+    query: "Tiere, die nachts schlafen",
+    teaser: "The farm story wins; the forest story full of animals finds nothing.",
+    why: "The farm story ends with <em>alle Tiere schlafen</em>: two matches. The forest story is all about a hedgehog, a deer, a fox and an owl, but the word <em>Tiere</em> never appears in its text (only in its file name), and it says <em>schläft</em>, not <em>schlafen</em>. The dragon story gets a little score from <em>Eines Nachts</em>." },
+  { icon: "👩‍🚀", title: "Singular and synonyms",
+    query: "Astronaut Raumfahrer",
+    teaser: "Neither word finds the astronaut story.",
+    why: "The astronaut story uses <em>Astronauten</em> and <em>Astronautin</em>. <em>Astronaut</em> (singular) and the synonym <em>Raumfahrer</em> each appear once, both in the dragon story. TF-IDF only matches identical strings: it does not know that singular and plural belong together, nor that two words mean the same. A list of synonyms (a thesaurus) or word embeddings would help." },
+];
+
+let step = 0;            // which step is shown
+let selDoc = 0;          // which story is selected in steps 5 and 6
+let showAll = false;     // step 4: all words or only the query words
+let model, q, order;     // current model, query result and ranking
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f3 = x => x.toFixed(3);
+const f4 = x => x.toFixed(4);
+const deg = s => (Math.acos(Math.max(-1, Math.min(1, s))) * 180 / Math.PI).toFixed(1);
+
+// A yellow "?" that shows the explanation only after a click.
+const help = html => `<details class="help"><summary title="Explain">?</summary><div>${html}</div></details>`;
+
+// ---- recompute everything when the query or the variant changes -------------
+function recompute() {
+  model = TFIDF.buildModel(DATA.texts, DATA.stopwords, $("variant").value);
+  q = model.query($("query").value);
+  order = TFIDF.rankOrder(q.scores);
+  selDoc = order[0];
+  render();
+}
+
+// Words of the query that exist in the vocabulary, each with a colour (used in the breakdowns).
+function queryWordsInVocab() { return [...new Set(q.tokens)].filter(w => model.index.has(w)); }
+function colorOf(w) { return PALETTE[Math.max(0, queryWordsInVocab().indexOf(w)) % PALETTE.length]; }
+
+// Wrap a word so hovering highlights it everywhere (data-w is the shared key).
+// `shown` is the text as written (with capital letters); `w` is the lower-case key.
+function wordSpan(w, shown = w) {
+  const inQ = q.tokens.includes(w) ? " q" : "";
+  return `<span class="w${inQ}" data-w="${esc(w)}">${esc(shown)}</span>`;
+}
+
+// Mark up a text: stop words grey, other words hoverable. Used for the query and the stories.
+function markUp(text) {
+  const parts = text.match(/[A-Za-zÄÖÜäöüß]+|[^A-Za-zÄÖÜäöüß]+/g) || [];
+  return parts.map(p => {
+    const low = p.toLowerCase();
+    if (!/[a-zäöüß]/.test(low)) return esc(p).replace(/\n/g, "<br>");
+    return model.stopSet.has(low) ? `<span class="sw">${esc(p)}</span>` : wordSpan(low, p);
+  }).join("");
+}
+
+function docButtons() {
+  return `<div class="docbtns">${order.map(i =>
+    `<button class="${i === selDoc ? "active" : ""}" data-doc="${i}">${i + 1} ${esc(DATA.titles[i])}</button>`).join("")}</div>`;
+}
+
+// ---- step 1: text and tokens ----------------------------------------------
+function step1() {
+  const cards = DATA.texts.map((t, i) => `<div class="card"><h3>${i + 1}. ${esc(DATA.titles[i])}</h3><div>${markUp(t)}</div>
+      <div class="small">${t.split(/\s+/).length} words → ${model.tokens[i].length} tokens</div></div>`).join("");
+  return `<h2>Step 1 – Text → tokens ${help("Everything is lower-cased and cut into runs of letters. <span class='sw'>Grey</span> words are stop words (very common words such as <em>und</em>, <em>der</em>) and are dropped. There is <strong>no stemming</strong>: <em>Astronaut</em> and <em>Astronauten</em> stay two different words.")}</h2>
+    <p class="lead"><strong>Query:</strong> ${markUp($("query").value)}<br>
+    <strong>Tokens:</strong> ${q.tokens.map(w => wordSpan(w)).join(", ") || "<em>(none)</em>"}</p>
+    <div class="cards">${cards}</div>`;
+}
+
+// ---- step 2: vocabulary ---------------------------------------------------
+function step2() {
+  const missing = [...new Set(q.tokens)].filter(w => !model.index.has(w));
+  const chips = model.vocab.map(w => `<span class="w chip${q.tokens.includes(w) ? " q" : ""}" data-w="${esc(w)}">${esc(w)}</span>`).join("");
+  return `<h2>Step 2 – Vocabulary: ${model.vocab.length} words ${help(`Every distinct token of the ten stories gets one fixed position (alphabetical order). So every vector in this project has exactly ${model.vocab.length} entries, one per word.`)}</h2>
+    ${missing.length ? `<p class="lead">Not in the vocabulary (no weight): ${missing.map(w => `<span class="missing">${esc(w)}</span>`).join(", ")}</p>` : ""}
+    <div>${chips}</div>`;
+}
+
+// ---- step 3: document frequency and IDF ---------------------------------
+function step3() {
+  const qw = queryWordsInVocab();
+  const common = model.vocab.map((w, j) => [w, model.df[j]]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 5).map(x => x[0]);
+  const words = [...qw, ...common.filter(w => !qw.includes(w))];
+  const maxIdf = Math.max(...model.idf);
+  const rows = words.map(w => {
+    const j = model.index.get(w);
+    return `<tr data-w="${esc(w)}" class="w"><td>${esc(w)}</td><td>${model.df[j]}</td>
+      <td><span class="bar grey" style="width:${60 * model.df[j] / model.N}px"></span></td>
+      <td>${f3(model.idf[j])}</td><td><span class="bar" style="width:${120 * Math.max(model.idf[j], 0) / maxIdf}px"></span></td></tr>`;
+  }).join("");
+  const formula = model.variant === "log10"
+    ? `<math><mi>idf</mi><mo>=</mo><msub><mi>log</mi><mn>10</mn></msub><mfrac><mi>N</mi><mi>df</mi></mfrac></math>`
+    : `<math><mi>idf</mi><mo>=</mo><mi>ln</mi><mfrac><mrow><mn>1</mn><mo>+</mo><mi>N</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>df</mi></mrow></mfrac><mo>+</mo><mn>1</mn></math>`;
+  return `<h2>Step 3 – How rare is a word? ${help(`df = in how many of the N = ${model.N} stories a word occurs. Rare words tell more about a story, so they get a larger weight, the IDF. ${model.variant === "log10" ? "With log10 IDF a word that occurs in every story would get weight 0." : "The smoothed formula adds 1 so that no word gets weight 0."}`)}</h2>
+    <p class="lead">${formula}</p>
+    <table><tr><th>word</th><th>df</th><th></th><th>idf</th><th></th></tr>${rows}</table>
+    <p class="small">Top: the words of your query. Bottom: the most common words, for contrast.</p>`;
+}
+
+// ---- step 4: TF matrix ----------------------------------------------------
+function step4() {
+  const cols = showAll ? model.vocab.map((w, j) => j) : queryWordsInVocab().map(w => model.index.get(w));
+  const maxTf = Math.max(...model.tf.flat());
+  const shade = v => v === 0 ? "#f6f1e7" : `rgba(43,179,163,${0.18 + 0.82 * v / maxTf})`;
+  let html;
+  if (showAll) {
+    const cells = model.tf.map(row => cols.map(j =>
+      `<div class="cell w" data-w="${esc(model.vocab[j])}" title="${esc(model.vocab[j])}: ${f3(row[j])}" style="background:${shade(row[j])}"></div>`).join("")).join("");
+    html = `<div class="grid" style="grid-template-columns:repeat(${cols.length},3px)">${cells}</div>
+      <p class="small">10 rows (stories 1–10) × ${cols.length} columns. Almost everything is empty: the matrix is sparse.</p>`;
+  } else {
+    html = `<table><tr><th></th>${cols.map(j => `<th>${wordSpan(model.vocab[j])}</th>`).join("")}</tr>` +
+      model.tf.map((row, i) => `<tr><td>${i + 1}. ${esc(DATA.titles[i])}</td>${cols.map(j =>
+        `<td class="w" data-w="${esc(model.vocab[j])}" style="background:${shade(row[j])}">${row[j] === 0 ? "·" : f3(row[j])}</td>`).join("")}</tr>`).join("") + "</table>";
+  }
+  return `<h2>Step 4 – How often is a word in a story? ${help("TF (term frequency) = count of the word in the story divided by the number of tokens of the story. Darker = larger TF.")}</h2>
+    <p class="lead"><math><mi>tf</mi><mo>=</mo><mfrac><mi>count</mi><mi>tokens</mi></mfrac></math>
+    &nbsp; <label><input type="checkbox" id="showAll" ${showAll ? "checked" : ""}> show all ${model.vocab.length} words</label></p>
+    <div class="scroll">${html}</div>`;
+}
+
+// ---- step 5: TF-IDF vectors in vector notation (MathML) -----------------------
+function vectorMath(sym, sub, vec, rowsJ) {
+  const entries = rowsJ.map(j => `<mtr><mtd><mn>${f4(vec[j])}</mn></mtd></mtr>`).join("");
+  return `<math><msub><mi>${sym}</mi><mi>${sub}</mi></msub><mo>=</mo><mo>(</mo><mtable>${entries}<mtr><mtd><mo>⋮</mo></mtd></mtr></mtable><mo>)</mo></math>`;
+}
+function step5() {
+  const rowsJ = queryWordsInVocab().map(w => model.index.get(w));
+  const labels = `<math><mtable>${rowsJ.map(j => `<mtr><mtd><mtext class="w" data-w="${esc(model.vocab[j])}">${esc(model.vocab[j])}</mtext></mtd></mtr>`).join("")}<mtr><mtd><mtext>(${model.vocab.length - rowsJ.length} more)</mtext></mtd></mtr></mtable></math>`;
+  const d = model.matrix[selDoc];
+  const form = model.variant === "log10"
+    ? `<math><msub><mi>d</mi><mi>j</mi></msub><mo>=</mo><msub><mi>tf</mi><mi>j</mi></msub><mo>·</mo><msub><mi>idf</mi><mi>j</mi></msub></math>`
+    : `<math><msub><mi>d</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>tf</mi><mi>j</mi></msub><mo>·</mo><msub><mi>idf</mi><mi>j</mi></msub></mrow><mrow><mo>‖</mo><mi>tf</mi><mo>·</mo><mi>idf</mi><mo>‖</mo></mrow></mfrac></math>`;
+  return `<h2>Step 5 – Text as a vector ${help(`Multiply each TF by the IDF of its word${model.variant === "log10" ? "" : ", then scale the vector to length 1"}. The query becomes a vector in the same way. Only the entries for the words of your query are written out; the ⋮ stands for the other ${model.vocab.length - rowsJ.length} entries. In a story vector they are non-zero for the story's other words: they make the vector longer but never add to the dot product with the query.`)}</h2>
+    <p class="lead">${form}</p>
+    ${docButtons()}
+    <div class="math-wrap">${labels}${vectorMath("q", "", q.vec, rowsJ)}${vectorMath("d", selDoc + 1, d, rowsJ)}</div>
+    <p class="small">‖q‖ = ${f4(TFIDF.norm(q.vec))} &nbsp; ‖d<sub>${selDoc + 1}</sub>‖ = ${f4(TFIDF.norm(d))}</p>`;
+}
+
+// ---- step 6: cosine similarity with the numbers filled in -------------------
+function rankingTable() {
+  const maxS = Math.max(...q.scores, 1e-9);
+  const rows = order.map((i, r) => {
+    const segs = TFIDF.contributions(q.vec, model.matrix[i]).map(([j, v]) =>
+      `<span class="w" data-w="${esc(model.vocab[j])}" title="${esc(model.vocab[j])}: ${f4(v)}" style="width:${260 * v / maxS}px;background:${colorOf(model.vocab[j])}"></span>`).join("");
+    return `<tr class="${i === selDoc ? "hl" : ""}" data-doc="${i}" style="cursor:pointer"><td>${r + 1}</td><td>${i + 1}. ${esc(DATA.titles[i])}</td>
+      <td>${f4(q.scores[i])}</td><td><span class="stack">${segs}</span></td></tr>`;
+  }).join("");
+  const legend = queryWordsInVocab().map(w => `<span class="w" data-w="${esc(w)}"><i style="background:${colorOf(w)}"></i>${esc(w)}</span>`).join("");
+  return `<div class="legend">${legend}</div>
+    <table><tr><th>#</th><th>story</th><th>cosine</th><th>which words carry it</th></tr>${rows}</table>`;
+}
+function step6() {
+  const d = model.matrix[selDoc];
+  const nq = TFIDF.norm(q.vec), nd = TFIDF.norm(d);
+  const terms = queryWordsInVocab().map(w => { const j = model.index.get(w); return [w, q.vec[j], d[j]]; }).filter(t => t[2] !== 0);
+  const numer = terms.length ? terms.map(t => `<mrow><mn>${f4(t[1])}</mn><mo>·</mo><mn>${f4(t[2])}</mn></mrow>`).join("<mo>+</mo>") : "<mn>0</mn>";
+  return `<h2>Step 6 – Cosine similarity ${help(`Dot product of the two vectors divided by their lengths. A word adds to the dot product only if it occurs in <em>both</em> the query and the story. ${model.variant === "log10" ? "" : "In the smoothed variant both lengths are 1, because the vectors were scaled."} Click a row to see its numbers.`)}</h2>
+    ${docButtons()}
+    <div class="math-wrap"><math><mi>cos</mi><mo>(</mo><mi>q</mi><mo>,</mo><msub><mi>d</mi><mn>${selDoc + 1}</mn></msub><mo>)</mo><mo>=</mo>
+      <mfrac><mrow>${numer}</mrow><mrow><mn>${f4(nq)}</mn><mo>·</mo><mn>${f4(nd)}</mn></mrow></mfrac><mo>=</mo><mn>${f4(q.scores[selDoc])}</mn></math></div>
+    <p class="small">Shared words: ${terms.map(t => wordSpan(t[0])).join(", ") || "none"}</p>
+    <h2 style="margin-top:14px">Ranking ${help("Bar length = cosine. Each colour is one query word and shows how much it adds.")}</h2>
+    ${rankingTable()}`;
+}
+
+// ---- step 7: angle view (SVG) -------------------------------------------
+function step7() {
+  const ox = 40, oy = 400, R = 330;
+  const ang = q.scores.map(s => Math.acos(Math.max(-1, Math.min(1, s))));   // radians; cos = score
+  const ord = [...ang.keys()].sort((a, b) => ang[a] - ang[b]);
+  let svg = `<svg viewBox="0 0 900 450" width="100%" role="img" aria-label="Angles between the query and the stories">`;
+  svg += `<path d="M ${ox + R} ${oy} A ${R} ${R} 0 0 0 ${ox} ${oy - R}" fill="none" stroke="#e3d8c3" stroke-width="2"/>`;
+  [0, 30, 60, 90].forEach(dg => {
+    const a = dg * Math.PI / 180;
+    svg += `<text x="${ox + (R + 12) * Math.cos(a)}" y="${oy - (R + 6) * Math.sin(a)}" fill="#9aa1ab">${dg}°</text>`;
+  });
+  svg += `<line x1="${ox}" y1="${oy}" x2="${ox + R}" y2="${oy}" stroke="#2d3142" stroke-width="4" stroke-linecap="round"/><text x="${ox + R / 2 - 30}" y="${oy + 24}">query (0°)</text>`;
+  ord.forEach((i, k) => {
+    const x = ox + R * Math.cos(ang[i]), y = oy - R * Math.sin(ang[i]);
+    const ly = 50 + k * 28, col = (k === 0 && q.scores[i] > 0) ? "#ff7a5c" : "#2bb3a3";
+    svg += `<line x1="${ox}" y1="${oy}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`;
+    svg += `<line x1="${x}" y1="${y}" x2="560" y2="${ly}" stroke="${col}" stroke-width=".8" opacity=".7"/>`;
+    svg += `<text x="566" y="${ly + 4}" fill="${col}">${i + 1}. ${esc(DATA.titles[i])} – ${deg(q.scores[i])}° (cos ${f3(q.scores[i])})</text>`;
+  });
+  svg += "</svg>";
+  return `<h2>Step 7 – The angle ${help(`Cosine similarity is the cosine of the angle between two vectors: 0° = same direction (cos 1), 90° = nothing in common (cos 0). The query points to the right; each story is drawn at its <strong>true angle to the query</strong>.<br><strong>Careful:</strong> the vectors have ${model.vocab.length} dimensions. Only the angle to the query is correct; the angles of the stories <em>to each other</em> are not. Two stories that are both 85° from the query can be 90° from each other.<br><strong>Why are all angles so large?</strong> The query has only a few words, a story has dozens. Most of a story vector's length lies in words that are not in the query. Rule of thumb: if query and story share k of the story's n (roughly equally weighted) words, cos ≈ √(k/n). For 2 shared words out of 46 that is about 0.21, i.e. 78°. The ranking matters, not the absolute angle.`)}</h2>
+    ${svg}
+    <p class="small">Only the angle of each story <em>to the query</em> is true; the angles between the stories are not (click ? above).</p>`;
+}
+
+// ---- step 8: summary of the best story -------------------------------------
+function step8() {
+  const best = order[0], s = q.scores[best];
+  if (s === 0) return `<h2>Step 8 – Best story</h2><p class="lead">No story shares a word with this query. Try another wish!</p>`;
+  const second = order[1];
+  const parts = TFIDF.contributions(q.vec, model.matrix[best]).sort((a, b) => b[1] - a[1]);
+  const shared = new Set(parts.map(([j]) => model.vocab[j]));
+  const rows = parts.map(([j, v]) => {
+    const w = model.vocab[j], count = Math.round(model.tf[best][j] * model.tokens[best].length);
+    return `<tr class="w" data-w="${esc(w)}"><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${colorOf(w)}"></i> ${esc(w)}</td>
+      <td>${count}×</td><td>${model.df[j]}</td><td>${f3(model.idf[j])}</td><td>${f4(q.vec[j])}</td><td>${f4(model.matrix[best][j])}</td><td>${f4(v)}</td></tr>`;
+  }).join("");
+  // the story text with the shared words marked
+  const text = (DATA.texts[best].match(/[A-Za-zÄÖÜäöüß]+|[^A-Za-zÄÖÜäöüß]+/g) || []).map(p =>
+    shared.has(p.toLowerCase()) ? `<span class="match w" data-w="${esc(p.toLowerCase())}">${esc(p)}</span>` : esc(p).replace(/\n/g, "<br>")).join("");
+  return `<h2>Step 8 – ⭐ Best story ${help("A summary of the winner: how similar it is, which words make it similar and how they are weighted. The table columns are the numbers from steps 3 to 6 for these words.")}</h2>
+    <div class="winner">
+      <div>
+        <p><span class="badge">⭐ rank 1 of ${model.N}</span></p>
+        <table class="facts">
+          <tr><td>query</td><td>${markUp($("query").value)}</td></tr>
+          <tr><td>tokens</td><td>${q.tokens.map(w => model.index.has(w) ? wordSpan(w) : `<span class="missing">${esc(w)}</span>`).join(", ")}</td></tr>
+          <tr><td>cosine similarity</td><td><strong>${f4(s)}</strong> (angle ${deg(s)}°)</td></tr>
+          <tr><td>runner-up</td><td>${second + 1}. ${esc(DATA.titles[second])}: ${f4(q.scores[second])}</td></tr>
+          <tr><td>IDF variant</td><td>${model.variant === "log10" ? "log10 IDF" : "smoothed IDF + length 1"}</td></tr>
+        </table>
+        <h3 style="font-size:.95rem;margin:12px 0 4px">Words that carry the similarity</h3>
+        <table><tr><th>word</th><th>in story</th><th>df</th><th>idf</th><th>q</th><th>d</th><th>adds</th></tr>${rows}</table>
+      </div>
+      <div class="story"><strong>${best + 1}. ${esc(DATA.titles[best])}</strong><br>${text}</div>
+    </div>`;
+}
+
+// ---- step 9: interesting use cases ------------------------------------------
+function step9() {
+  const cards = USE_CASES.map((u, k) => {
+    const res = model.query(u.query);                       // computed live, current IDF variant
+    const top = TFIDF.rankOrder(res.scores).filter(i => res.scores[i] > 0).slice(0, 3);
+    return `<div class="card uc"><h3>${u.icon} ${esc(u.title)} ${help(u.why)}</h3>
+      <div><em>${esc(u.query)}</em></div>
+      <ol>${top.map(i => `<li>${i + 1}. ${esc(DATA.titles[i])} – ${f3(res.scores[i])}</li>`).join("") || "<li>no match</li>"}</ol>
+      <div class="small">${u.teaser}</div>
+      <button class="try" data-try="${k}">try it in steps 1–8 →</button></div>`;
+  }).join("");
+  return `<h2>Step 9 – 💡 Interesting use cases ${help("Five queries where this simple model surprises. The top 3 are computed live with the IDF variant chosen above. Click ? on a card for the explanation, or try the query in the other steps.")}</h2>
+    <div class="cards">${cards}</div>`;
+}
+
+// ---- drawing and events -----------------------------------------------
+const STEPS = [step1, step2, step3, step4, step5, step6, step7, step8, step9];
+function render() {
+  $("steps").innerHTML = STEP_NAMES.map((n, i) => `<button class="${i === step ? "active" : ""}" data-step="${i}">${n}</button>`).join("");
+  $("panel").innerHTML = STEPS[step]();
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === LAST;
+}
+function go(s) { step = Math.max(0, Math.min(LAST, s)); render(); }
+
+document.addEventListener("click", e => {
+  // a click anywhere else closes an open "?" bubble
+  document.querySelectorAll("details.help[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
+  const stepBtn = e.target.closest("[data-step]");
+  if (stepBtn) return go(+stepBtn.dataset.step);
+  const tryBtn = e.target.closest("[data-try]");
+  if (tryBtn) { $("query").value = USE_CASES[+tryBtn.dataset.try].query; step = 5; return recompute(); }
+  const docBtn = e.target.closest("[data-doc]");
+  if (docBtn) { selDoc = +docBtn.dataset.doc; render(); }
+});
+document.addEventListener("change", e => { if (e.target.id === "showAll") { showAll = e.target.checked; render(); } });
+$("prev").onclick = () => go(step - 1);
+$("next").onclick = () => go(step + 1);
+$("reset").onclick = () => { $("query").value = DEFAULT_QUERY; recompute(); };
+$("query").addEventListener("input", recompute);
+$("variant").addEventListener("change", recompute);
+
+// Hover: highlight every element with the same data-w (word) on the whole page.
+function setHighlight(word, on) {
+  document.querySelectorAll("[data-w]").forEach(el => { if (el.dataset.w === word) el.classList.toggle("hl", on); });
+}
+document.addEventListener("mouseover", e => { const el = e.target.closest("[data-w]"); if (el) setHighlight(el.dataset.w, true); });
+document.addEventListener("mouseout", e => { const el = e.target.closest("[data-w]"); if (el) setHighlight(el.dataset.w, false); });
+
+$("query").value = DEFAULT_QUERY;
+recompute();
+</script>
+</body>
+</html>
